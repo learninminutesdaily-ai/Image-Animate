@@ -1,0 +1,63 @@
+name: Daily Reel
+on:
+  schedule:
+    - cron: "30 3 * * *"   # 9:00 AM India time
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish to Instagram (off = preview only)
+        type: boolean
+        default: false
+      topic:
+        description: Folder to preview, e.g. examples/part1 (blank = next in queue)
+        default: ""
+permissions:
+  contents: write
+concurrency: daily-reel
+jobs:
+  reel:
+    if: github.event_name == 'workflow_dispatch' || vars.AUTO_PUBLISH == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: pip install -r requirements.txt
+      - uses: actions/cache@v4
+        id: models
+        with:
+          path: |
+            kokoro-v1.0.onnx
+            voices-v1.0.bin
+          key: kokoro-v1.0
+      - if: steps.models.outputs.cache-hit != 'true'
+        run: |
+          B=https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0
+          curl -fsSLO $B/kokoro-v1.0.onnx
+          curl -fsSLO $B/voices-v1.0.bin
+      - run: python reel.py
+        env:
+          PUBLISH: ${{ github.event_name == 'schedule' || inputs.publish }}
+          TOPIC: ${{ inputs.topic }}
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          CLOUDINARY_CLOUD: ${{ secrets.CLOUDINARY_CLOUD }}
+          CLOUDINARY_KEY: ${{ secrets.CLOUDINARY_KEY }}
+          CLOUDINARY_SECRET: ${{ secrets.CLOUDINARY_SECRET }}
+          GRAPH_VERSION: ${{ vars.GRAPH_VERSION }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: reel
+          path: build/reel.mp4
+          if-no-files-found: ignore
+      - name: Record what was posted
+        run: |
+          git add -A queue posted
+          git diff --cached --quiet && exit 0
+          git config user.name github-actions
+          git config user.email github-actions@users.noreply.github.com
+          git commit -m "Mark topic as posted"
+          git push

@@ -38,6 +38,29 @@ def music(n, sr):
     return m * fade / max(np.abs(m).max(), 1e-9)
 
 
+def captions(line, seconds, path):
+    """Write subtitles that reveal words one by one, highlighting the spoken word."""
+    words = line.replace("{", "(").replace("}", ")").split()
+    # timing is estimated from word length, with extra time for punctuation
+    weight = [len(w) + 2 + (6 if w[-1] in ".?!" else 3 if w[-1] in ",:;" else 0) for w in words]
+    ends = np.cumsum(weight) / sum(weight) * seconds
+    stamp = lambda t: f"0:{int(t // 60):02d}:{t % 60:05.2f}"
+    events, first = [], 0
+    for i, word in enumerate(words):
+        begin = .25 + (ends[i - 1] if i else 0)
+        shown = words[first:i] + ["{\\c&H00D7FF&\\fscx112\\fscy112}" + word + "{\\r}"]
+        events.append(f"Dialogue: 0,{stamp(begin)},{stamp(.25 + ends[i])},W,,0,0,0,,{' '.join(shown)}")
+        if i - first == 3 or word[-1] in ".?!":  # start a new caption
+            first = i + 1
+    path.write_text(
+        "[Script Info]\nScriptType: v4.00+\nPlayResX: 1080\nPlayResY: 1920\nWrapStyle: 0\n\n"
+        "[V4+ Styles]\nFormat: Name, Fontname, Fontsize, PrimaryColour, OutlineColour, BackColour, "
+        "Bold, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV\n"
+        "Style: W,DejaVu Sans,66,&H00FFFFFF,&H00000000,&H80000000,-1,1,6,2,2,80,140,380\n\n"
+        "[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n"
+        + "\n".join(events) + "\n", encoding="utf-8")
+
+
 def build(topic):
     meta = json.loads((topic / "topic.json").read_text(encoding="utf-8"))
     images = sorted((p for p in topic.iterdir() if p.suffix.lower() in (".png", ".jpg", ".jpeg")),
@@ -56,6 +79,8 @@ def build(topic):
         start = sr // 4
         clip[start:start + len(audio)] = audio[:len(clip) - start]
         voice.append(clip)
+        subs = OUT / f"s{i:02d}.ass"
+        captions(line, len(audio) / sr, subs)
         # alternate between zooming in and zooming out
         zoom = f"1+{ZOOM}*on/{frames}" if i % 2 == 0 else f"{1 + ZOOM}-{ZOOM}*on/{frames}"
         vf = ("split[a][b];[a]scale=1080:1920:force_original_aspect_ratio=increase,"
@@ -63,7 +88,7 @@ def build(topic):
               "[b]scale=1080:1920:force_original_aspect_ratio=decrease[fg];"
               "[bg][fg]overlay=(W-w)/2:(H-h)/2,fps=30,scale=2160:3840,"
               f"zoompan=z='{zoom}':x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2':d=1:s=1080x1920:fps=30,"
-              "format=yuv420p,fade=t=in:d=0.2,"
+              f"subtitles={subs.as_posix()},format=yuv420p,fade=t=in:d=0.2,"
               f"fade=t=out:st={d - 0.2}:d=0.2")
         part = OUT / f"s{i:02d}.mp4"
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-loop", "1", "-i", str(img),

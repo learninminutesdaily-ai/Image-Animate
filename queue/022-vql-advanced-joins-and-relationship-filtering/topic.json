@@ -1,0 +1,16 @@
+{
+  "title": "VQL Part 22: Advanced Joins and Relationship Filtering",
+  "caption": "Veeva Vault VQL Part 22: Advanced Joins and Relationship Filtering.\n\nLearn how complex relationship queries should be designed and validated.\n\nFollow LEARN IN MINUTES DAILY.\n\n#LearnInMinutesDaily #TechLearning #TechTutorials #VeevaVault #Veeva #VaultTutorial #VQL #API #APITutorial #Integrations #Coding #Programming #Developer\n\nKeywords: LearnInMinutesDaily, tech tutorials, coding tutorials, learn programming, API tutorials, system integrations, developer tools, software tutorials, AI tools, automation tutorials, technical training, bite sized learning, IT tutorials, Python, JavaScript, Veeva Vault, workflow automation",
+  "lines": [
+    "In this part, we explore advanced joins and relationship filtering in VQL query design.",
+    "Complex business requirements may involve more than one relationship between Vault data sources.",
+    "Before building a complex query, map the records and relationships involved in the requirement.",
+    "Each relationship must be supported by the query target and documented VQL syntax.",
+    "Relationship filtering helps narrow results based on connected data, when supported by the query structure.",
+    "The placement of conditions can affect which records are included in a query result.",
+    "Developers should distinguish between filtering the main record and filtering related records.",
+    "Avoid creating unnecessary joins that make the query difficult to understand or process.",
+    "Validate advanced queries with realistic data, including missing relationships and multiple matching records.",
+    "A clear relationship model and careful testing are the keys to dependable advanced VQL queries."
+  ]
+}

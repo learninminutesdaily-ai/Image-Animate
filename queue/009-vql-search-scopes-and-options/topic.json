@@ -1,0 +1,16 @@
+{
+  "title": "VQL Part 9: Search Scopes and Options",
+  "caption": "Veeva Vault VQL Part 9: Search Scopes and Options.\n\nLearn why search configuration and scope matter when retrieving Vault information.\n\nFollow LEARN IN MINUTES DAILY.\n\n#LearnInMinutesDaily #TechLearning #TechTutorials #VeevaVault #Veeva #VaultTutorial #VQL #API #APITutorial #Integrations #Coding #Programming #Developer\n\nKeywords: LearnInMinutesDaily, tech tutorials, coding tutorials, learn programming, API tutorials, system integrations, developer tools, software tutorials, AI tools, automation tutorials, technical training, bite sized learning, IT tutorials, Python, JavaScript, Veeva Vault, workflow automation",
+  "lines": [
+    "Let's explore search scopes and options, which influence how search-related queries are interpreted.",
+    "A search scope defines the area or context within which a search is performed, according to supported Vault behavior.",
+    "Choosing an appropriate scope helps keep searches aligned with the business requirement.",
+    "Search options can influence the way a supported search operation behaves or returns information.",
+    "Developers should distinguish between search scope, query target, and field-level filtering.",
+    "These concepts may work together, but they are not interchangeable.",
+    "The correct scope and options depend on the query type and the supported Vault capabilities.",
+    "Never copy search options from another query without confirming that they are valid in the current context.",
+    "Validate the scope, search terms, permissions, and returned results during integration testing.",
+    "A clear understanding of search scope and options helps create more predictable Vault search workflows."
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "title": "VQL Part 6: WHERE Clause",
+  "caption": "Veeva Vault VQL Part 6: WHERE Clause.\n\nLearn how filtering conditions reduce query results to the records you need.\n\nFollow LEARN IN MINUTES DAILY.\n\n#LearnInMinutesDaily #TechLearning #TechTutorials #VeevaVault #Veeva #VaultTutorial #VQL #API #APITutorial #Integrations #Coding #Programming #Developer\n\nKeywords: LearnInMinutesDaily, tech tutorials, coding tutorials, learn programming, API tutorials, system integrations, developer tools, software tutorials, AI tools, automation tutorials, technical training, bite sized learning, IT tutorials, Python, JavaScript, Veeva Vault, workflow automation",
+  "lines": [
+    "In this part, we focus on the WHERE clause, one of the most useful tools for filtering VQL results.",
+    "A query without a filter may return many records, depending on the target and query limits.",
+    "The WHERE clause allows developers to describe conditions that returned records must satisfy.",
+    "A condition compares a field with a value or another supported expression.",
+    "Filtering can help retrieve records associated with a particular status, identifier, or business requirement.",
+    "Before adding a condition, confirm that the selected field is supported and queryable for the target.",
+    "Use the documented comparison operators and the correct value format for the field type.",
+    "Multiple conditions can be combined using supported logical operators to express more specific requirements.",
+    "Incorrect filters can return unexpected results or exclude records that should have matched.",
+    "Test your WHERE clause with representative data and verify the returned records before using it in production."
+  ]
+}

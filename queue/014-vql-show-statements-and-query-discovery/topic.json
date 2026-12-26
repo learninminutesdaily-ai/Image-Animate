@@ -1,0 +1,16 @@
+{
+  "title": "VQL Part 14: SHOW Statements and Query Discovery",
+  "caption": "Veeva Vault VQL Part 14: SHOW Statements and Query Discovery.\n\nLearn how documented discovery features help developers explore Vault query capabilities.\n\nFollow LEARN IN MINUTES DAILY.\n\n#LearnInMinutesDaily #TechLearning #TechTutorials #VeevaVault #Veeva #VaultTutorial #VQL #API #APITutorial #Integrations #Coding #Programming #Developer\n\nKeywords: LearnInMinutesDaily, tech tutorials, coding tutorials, learn programming, API tutorials, system integrations, developer tools, software tutorials, AI tools, automation tutorials, technical training, bite sized learning, IT tutorials, Python, JavaScript, Veeva Vault, workflow automation",
+  "lines": [
+    "In this part, we explore SHOW statements and query discovery concepts in Vault Query Language.",
+    "When working with an unfamiliar Vault environment, developers first need to understand what information is available.",
+    "Discovery features can help reveal supported metadata or query-related information in documented contexts.",
+    "SHOW statements have specific purposes and syntax defined by the VQL documentation.",
+    "They should not be treated as ordinary data retrieval queries unless the documented behavior supports that use.",
+    "Query discovery can help developers understand available objects, fields, or other supported information.",
+    "The results may vary depending on the Vault configuration, permissions, and supported features.",
+    "Use discovery tools to guide query development instead of guessing field names or query targets.",
+    "Always check the exact statement syntax and the expected response format before automating discovery.",
+    "A disciplined discovery process reduces errors and helps developers build queries against the correct Vault data."
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "title": "VQL Part 23: Functions and Query Options",
+  "caption": "Veeva Vault VQL Part 23: Functions and Query Options.\n\nDiscover how documented functions and options extend VQL query capabilities.\n\nFollow LEARN IN MINUTES DAILY.\n\n#LearnInMinutesDaily #TechLearning #TechTutorials #VeevaVault #Veeva #VaultTutorial #VQL #API #APITutorial #Integrations #Coding #Programming #Developer\n\nKeywords: LearnInMinutesDaily, tech tutorials, coding tutorials, learn programming, API tutorials, system integrations, developer tools, software tutorials, AI tools, automation tutorials, technical training, bite sized learning, IT tutorials, Python, JavaScript, Veeva Vault, workflow automation",
+  "lines": [
+    "Let's explore functions and query options, which provide additional capabilities within supported VQL syntax.",
+    "A function can perform a documented operation on a value or expression within an allowed query context.",
+    "Functions may help developers express query requirements more clearly when the platform supports them.",
+    "Query options can control specific supported aspects of query execution or result behavior.",
+    "Each function and option has its own syntax, accepted arguments, and rules.",
+    "Do not assume that functions from SQL or another query language are available in VQL.",
+    "Always confirm the exact feature in the official VQL reference for the relevant Vault version.",
+    "Unsupported functions or incorrectly formatted options can cause a query to fail.",
+    "Use functions and options only when they add clear value and have been validated through testing.",
+    "Documented features, readable syntax, and careful validation help keep VQL integrations stable."
+  ]
+}

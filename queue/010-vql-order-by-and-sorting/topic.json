@@ -1,0 +1,16 @@
+{
+  "title": "VQL Part 10: ORDER BY and Sorting",
+  "caption": "Veeva Vault VQL Part 10: ORDER BY and Sorting.\n\nLearn how to organize query results using supported sorting syntax.\n\nFollow LEARN IN MINUTES DAILY.\n\n#LearnInMinutesDaily #TechLearning #TechTutorials #VeevaVault #Veeva #VaultTutorial #VQL #API #APITutorial #Integrations #Coding #Programming #Developer\n\nKeywords: LearnInMinutesDaily, tech tutorials, coding tutorials, learn programming, API tutorials, system integrations, developer tools, software tutorials, AI tools, automation tutorials, technical training, bite sized learning, IT tutorials, Python, JavaScript, Veeva Vault, workflow automation",
+  "lines": [
+    "In this part, we explore ORDER BY and how sorting can organize VQL query results.",
+    "Query results are not automatically guaranteed to appear in the order your application expects.",
+    "ORDER BY allows a query to specify a sorting rule using supported fields.",
+    "Sorting can make result sets easier to review, compare, and process.",
+    "A field used for sorting must be supported by the query target and the documented syntax.",
+    "Depending on the supported query behavior, sorting may be configured in ascending or descending order.",
+    "When working with large result sets, consider how sorting interacts with query limits and pagination.",
+    "If an integration relies on a particular order, make that requirement explicit and verify it in testing.",
+    "Unexpected ordering can lead to incorrect assumptions in reports or downstream processing.",
+    "Use ORDER BY deliberately and validate the results to ensure your application receives data in the intended sequence."
+  ]
+}

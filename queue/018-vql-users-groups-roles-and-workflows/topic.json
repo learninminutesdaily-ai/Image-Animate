@@ -1,0 +1,16 @@
+{
+  "title": "VQL Part 18: Users, Groups, Roles and Workflows",
+  "caption": "Veeva Vault VQL Part 18: Users, Groups, Roles and Workflows.\n\nLearn about querying supported Vault administrative and process-related data.\n\nFollow LEARN IN MINUTES DAILY.\n\n#LearnInMinutesDaily #TechLearning #TechTutorials #VeevaVault #Veeva #VaultTutorial #VQL #API #APITutorial #Integrations #Coding #Programming #Developer\n\nKeywords: LearnInMinutesDaily, tech tutorials, coding tutorials, learn programming, API tutorials, system integrations, developer tools, software tutorials, AI tools, automation tutorials, technical training, bite sized learning, IT tutorials, Python, JavaScript, Veeva Vault, workflow automation",
+  "lines": [
+    "In this part, we explore user, group, role, and workflow-related information in Vault.",
+    "Vault manages access and business processes through configured users, groups, roles, and workflow capabilities.",
+    "Integrations may need to retrieve supported information to understand assignments or process status.",
+    "The correct query target depends on the type of information the application needs.",
+    "Users, groups, roles, and workflows represent different concepts and should not be treated as the same data structure.",
+    "The available fields and query capabilities must be verified for each relevant target.",
+    "Access to administrative or process-related information may be restricted by Vault permissions.",
+    "A query result does not automatically grant permission to perform an action on the returned record.",
+    "Use only supported query operations and validate results in the context of the integration's security requirements.",
+    "Understanding these concepts helps developers build responsible workflows that respect Vault access controls."
+  ]
+}

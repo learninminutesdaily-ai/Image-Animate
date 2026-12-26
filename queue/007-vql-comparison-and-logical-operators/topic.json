@@ -1,0 +1,16 @@
+{
+  "title": "VQL Part 7: Comparison and Logical Operators",
+  "caption": "Veeva Vault VQL Part 7: Comparison and Logical Operators.\n\nExplore how operators build accurate VQL filtering conditions.\n\nFollow LEARN IN MINUTES DAILY.\n\n#LearnInMinutesDaily #TechLearning #TechTutorials #VeevaVault #Veeva #VaultTutorial #VQL #API #APITutorial #Integrations #Coding #Programming #Developer\n\nKeywords: LearnInMinutesDaily, tech tutorials, coding tutorials, learn programming, API tutorials, system integrations, developer tools, software tutorials, AI tools, automation tutorials, technical training, bite sized learning, IT tutorials, Python, JavaScript, Veeva Vault, workflow automation",
+  "lines": [
+    "Now let's understand comparison and logical operators used to create query conditions.",
+    "Comparison operators help determine how a field value relates to the value specified in a condition.",
+    "Depending on the supported syntax, comparisons can check equality, inequality, or other relationships.",
+    "Logical operators allow developers to combine or evaluate multiple conditions within a filter.",
+    "AND is commonly used when all required conditions must be satisfied together.",
+    "OR is used when matching either of multiple alternative conditions is sufficient.",
+    "Parentheses can help make complex condition groupings easier to understand when supported by the query syntax.",
+    "Always confirm the operator rules and supported data types in the official VQL documentation.",
+    "A condition that looks correct logically may still fail if its syntax or field value format is invalid.",
+    "Write readable filters, test each condition separately, and then combine them to build reliable queries."
+  ]
+}

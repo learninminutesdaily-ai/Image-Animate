@@ -1,0 +1,16 @@
+{
+  "title": "VQL Part 4: Vault Object Queries",
+  "caption": "Veeva Vault VQL Part 4: Vault Object Queries.\n\nUnderstand how VQL retrieves records from configured Vault objects.\n\nFollow LEARN IN MINUTES DAILY.\n\n#LearnInMinutesDaily #TechLearning #TechTutorials #VeevaVault #Veeva #VaultTutorial #VQL #API #APITutorial #Integrations #Coding #Programming #Developer\n\nKeywords: LearnInMinutesDaily, tech tutorials, coding tutorials, learn programming, API tutorials, system integrations, developer tools, software tutorials, AI tools, automation tutorials, technical training, bite sized learning, IT tutorials, Python, JavaScript, Veeva Vault, workflow automation",
+  "lines": [
+    "Let's explore Vault object queries and understand how VQL works with business records stored in Vault.",
+    "Vault objects organize information into structured records, similar to business entities in an application.",
+    "Examples of business information may include products, countries, or other configured records, depending on the Vault.",
+    "The FROM clause identifies the object query target you want to work with.",
+    "The SELECT clause specifies which supported object fields should be returned.",
+    "Object queries help integrations retrieve relevant records for reporting, validation, or downstream processing.",
+    "A WHERE clause can narrow the records by applying conditions to supported fields.",
+    "Developers should confirm the object and field names from the Vault configuration and official documentation.",
+    "The ability to query records depends on the user's access and the supported query capabilities.",
+    "With object queries, developers can build structured data retrieval workflows while respecting Vault security and configuration."
+  ]
+}

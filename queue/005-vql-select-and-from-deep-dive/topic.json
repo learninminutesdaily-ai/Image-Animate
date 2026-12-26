@@ -1,0 +1,16 @@
+{
+  "title": "VQL Part 5: SELECT and FROM Deep Dive",
+  "caption": "Veeva Vault VQL Part 5: SELECT and FROM Deep Dive.\n\nLearn the two essential clauses behind every basic VQL query.\n\nFollow LEARN IN MINUTES DAILY.\n\n#LearnInMinutesDaily #TechLearning #TechTutorials #VeevaVault #Veeva #VaultTutorial #VQL #API #APITutorial #Integrations #Coding #Programming #Developer\n\nKeywords: LearnInMinutesDaily, tech tutorials, coding tutorials, learn programming, API tutorials, system integrations, developer tools, software tutorials, AI tools, automation tutorials, technical training, bite sized learning, IT tutorials, Python, JavaScript, Veeva Vault, workflow automation",
+  "lines": [
+    "Every basic VQL query begins with two essential concepts: SELECT and FROM.",
+    "SELECT answers the question, what information do I want to retrieve?",
+    "FROM answers the question, where should Vault retrieve that information from?",
+    "Together, these clauses define the fields and query target for your statement.",
+    "Selecting only the required fields helps keep query results focused and easier to process.",
+    "The query target must support the fields you request, so field availability should always be verified.",
+    "A query can be expanded with additional clauses when you need filtering, sorting, or other supported behavior.",
+    "When debugging, check the SELECT list and FROM target first because mistakes here affect the foundation of the query.",
+    "Avoid assuming that a field available in one object or document context is automatically available in another.",
+    "Mastering SELECT and FROM makes it much easier to understand every VQL query you encounter."
+  ]
+}

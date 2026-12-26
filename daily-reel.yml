@@ -1,0 +1,75 @@
+name: Daily Reel
+on:
+  schedule:
+    - cron: "30 13 * * *"   # 7:00 PM India time
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish (off = preview only)
+        type: boolean
+        default: false
+      topic:
+        description: Folder, e.g. queue/001-part1 (blank = next in queue)
+        default: ""
+permissions:
+  contents: write
+concurrency: daily-reel
+jobs:
+  reel:
+    if: github.event_name == 'workflow_dispatch' || vars.AUTO_PUBLISH == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-dejavu-core
+      - run: pip install -r requirements.txt
+      - uses: actions/cache@v4
+        id: models
+        with:
+          path: |
+            kokoro-v1.0.onnx
+            voices-v1.0.bin
+          key: kokoro-v1.0
+      - if: steps.models.outputs.cache-hit != 'true'
+        run: |
+          B=https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0
+          curl -fsSLO $B/kokoro-v1.0.onnx
+          curl -fsSLO $B/voices-v1.0.bin
+      - run: python reel.py
+        env:
+          PUBLISH: ${{ github.event_name == 'schedule' || inputs.publish }}
+          TOPIC: ${{ inputs.topic }}
+          PLATFORMS: ${{ vars.PLATFORMS }}
+          YT_PRIVACY: ${{ vars.YT_PRIVACY }}
+          GRAPH_VERSION: ${{ vars.GRAPH_VERSION }}
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+          THREADS_USER_ID: ${{ secrets.THREADS_USER_ID }}
+          THREADS_TOKEN: ${{ secrets.THREADS_TOKEN }}
+          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+          BUFFER_CHANNEL_ID: ${{ secrets.BUFFER_CHANNEL_ID }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          CLOUDINARY_CLOUD: ${{ secrets.CLOUDINARY_CLOUD }}
+          CLOUDINARY_KEY: ${{ secrets.CLOUDINARY_KEY }}
+          CLOUDINARY_SECRET: ${{ secrets.CLOUDINARY_SECRET }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: reel
+          path: build/reel.mp4
+          if-no-files-found: ignore
+      - name: Record what was posted
+        if: always()
+        run: |
+          git add -A queue posted
+          git diff --cached --quiet && exit 0
+          git config user.name github-actions
+          git config user.email github-actions@users.noreply.github.com
+          git commit -m "Record posted topic"
+          git push

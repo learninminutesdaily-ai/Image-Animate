@@ -1,4 +1,4 @@
-"""Build a Reel from a topic folder and optionally publish it to Instagram."""
+"""Build a Reel from a topic folder and publish it to Instagram, Facebook, YouTube and Threads."""
 import hashlib, json, os, re, shutil, subprocess, sys, time
 from pathlib import Path
 import numpy as np, requests, soundfile as sf
@@ -61,6 +61,17 @@ def captions(line, seconds, path):
         + "\n".join(events) + "\n", encoding="utf-8")
 
 
+def layout(caption):
+    """Put each sentence and the hashtag block on separate lines."""
+    if "\n" in caption:  # already formatted by hand
+        return caption
+    text, *tags = caption.split(" #")
+    text = re.sub(r"(?<=[.!?]) +", "\n\n", text.strip())
+    if tags:
+        text += "\n\n" + " ".join("#" + tag for tag in tags)
+    return text
+
+
 def build(topic):
     meta = json.loads((topic / "topic.json").read_text(encoding="utf-8"))
     images = sorted((p for p in topic.iterdir() if p.suffix.lower() in (".png", ".jpg", ".jpeg")),
@@ -106,50 +117,146 @@ def build(topic):
                     "-af", "loudnorm=I=-15:TP=-1.5", "-ar", "48000", "-ac", "2",
                     "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart",
                     "-use_editlist", "0", "-shortest", str(video)], check=True)
-    return video, meta["caption"]
+    print(layout(meta["caption"]))
+    return video, layout(meta["caption"])
 
 
 def call(method, url, **kw):
     r = requests.request(method, url, timeout=300, **kw)
     if not r.ok:
-        sys.exit(f"Instagram API error {r.status_code}: {r.text}")
-    return r.json()
+        raise RuntimeError(f"{url.split('?')[0]} -> {r.status_code}: {r.text}")
+    return r
 
 
 def host(video):
-    """Upload to Cloudinary so Instagram can download the video from a link."""
+    """Upload to Cloudinary so Instagram and Facebook can download the video."""
     stamp = str(int(time.time()))
     sign = hashlib.sha1(f"timestamp={stamp}{os.environ['CLOUDINARY_SECRET']}".encode()).hexdigest()
     with video.open("rb") as f:
-        r = requests.post(
-            f"https://api.cloudinary.com/v1_1/{os.environ['CLOUDINARY_CLOUD']}/video/upload",
-            data={"api_key": os.environ["CLOUDINARY_KEY"], "timestamp": stamp, "signature": sign},
-            files={"file": f}, timeout=300)
-    if not r.ok:
-        sys.exit(f"Cloudinary error {r.status_code}: {r.text}")
+        r = call("post",
+                 f"https://api.cloudinary.com/v1_1/{os.environ['CLOUDINARY_CLOUD']}/video/upload",
+                 data={"api_key": os.environ["CLOUDINARY_KEY"], "timestamp": stamp, "signature": sign},
+                 files={"file": f})
     return r.json()["secure_url"]
 
 
-def publish(video, caption):
-    keep = iter(range(5))
+def graph():
+    return f"https://graph.facebook.com/{os.getenv('GRAPH_VERSION') or 'v24.0'}"
+
+
+def instagram(video, url, title, caption):
+    keep = iter(range(5))  # Instagram allows 5 hashtags
     caption = re.sub(r"#\w+", lambda m: m[0] if next(keep, None) is not None else "", caption)
-    token, user = os.environ["IG_TOKEN"], os.environ["IG_USER_ID"]
-    api = f"https://graph.facebook.com/{os.getenv('GRAPH_VERSION') or 'v24.0'}"
-    auth = {"Authorization": f"OAuth {token}"}
-    box = call("post", f"{api}/{user}/media", headers=auth,
-               data={"media_type": "REELS", "video_url": host(video), "caption": caption})["id"]
+    user = os.environ["IG_USER_ID"]
+    auth = {"Authorization": f"OAuth {os.environ['IG_TOKEN']}"}
+    box = call("post", f"{graph()}/{user}/media", headers=auth,
+               data={"media_type": "REELS", "video_url": url, "caption": caption}).json()["id"]
     for _ in range(40):
-        state = call("get", f"{api}/{box}", headers=auth, params={"fields": "status_code,status"})
-        print(state)
+        state = call("get", f"{graph()}/{box}", headers=auth,
+                     params={"fields": "status_code,status"}).json()
         if state["status_code"] == "FINISHED":
             break
         if state["status_code"] in ("ERROR", "EXPIRED"):
-            sys.exit("Instagram could not process the video")
+            raise RuntimeError(f"Instagram processing failed: {state}")
         time.sleep(15)
     else:
-        sys.exit("Timed out waiting for Instagram")
-    print("Published:", call("post", f"{api}/{user}/media_publish", headers=auth,
-                             data={"creation_id": box})["id"])
+        raise RuntimeError("Timed out waiting for Instagram")
+    return call("post", f"{graph()}/{user}/media_publish", headers=auth,
+                data={"creation_id": box}).json()["id"]
+
+
+def facebook(video, url, title, caption):
+    auth = {"Authorization": f"OAuth {os.environ['FB_PAGE_TOKEN']}"}
+    return call("post", f"{graph()}/{os.environ['FB_PAGE_ID']}/videos", headers=auth,
+                data={"file_url": url, "title": title, "description": caption}).json()["id"]
+
+
+def youtube(video, url, title, caption):
+    token = call("post", "https://oauth2.googleapis.com/token", data={
+        "client_id": os.environ["YT_CLIENT_ID"],
+        "client_secret": os.environ["YT_CLIENT_SECRET"],
+        "refresh_token": os.environ["YT_REFRESH_TOKEN"],
+        "grant_type": "refresh_token"}).json()["access_token"]
+    body = {"snippet": {"title": title, "description": caption, "categoryId": "27"},
+            "status": {"privacyStatus": os.getenv("YT_PRIVACY") or "public",
+                       "selfDeclaredMadeForKids": False,
+                       "containsSyntheticMedia": True}}
+    start = call("post", "https://www.googleapis.com/upload/youtube/v3/videos",
+                 params={"uploadType": "resumable", "part": "snippet,status"},
+                 headers={"Authorization": f"Bearer {token}",
+                          "X-Upload-Content-Type": "video/mp4"}, json=body)
+    return call("put", start.headers["Location"], data=video.read_bytes(),
+                headers={"Authorization": f"Bearer {token}",
+                         "Content-Type": "video/mp4"}).json()["id"]
+
+
+def threads(video, url, title, caption):
+    api = "https://graph.threads.net/v1.0"
+    user = os.environ["THREADS_USER_ID"]
+    auth = {"Authorization": f"Bearer {os.environ['THREADS_TOKEN']}"}
+    box = call("post", f"{api}/{user}/threads", headers=auth,
+               data={"media_type": "VIDEO", "video_url": url, "text": caption[:500]}).json()["id"]
+    for _ in range(40):
+        time.sleep(15)
+        state = call("get", f"{api}/{box}", headers=auth,
+                     params={"fields": "status,error_message"}).json()
+        if state["status"] == "FINISHED":
+            break
+        if state["status"] in ("ERROR", "EXPIRED"):
+            raise RuntimeError(f"Threads processing failed: {state}")
+    else:
+        raise RuntimeError("Timed out waiting for Threads")
+    return call("post", f"{api}/{user}/threads_publish", headers=auth,
+                data={"creation_id": box}).json()["id"]
+
+
+def buffer(video, url, title, caption):
+    """Send the video to YouTube through Buffer."""
+    query = """mutation($input: CreatePostInput!) {
+      createPost(input: $input) {
+        ... on PostActionSuccess { post { id } }
+        ... on MutationError { message } } }"""
+    post = {"channelId": os.environ["BUFFER_CHANNEL_ID"], "text": caption,
+            "schedulingType": "automatic", "mode": "shareNow",
+            "assets": [{"video": {"url": url}}],
+            "metadata": {"youtube": {"title": title, "categoryId": "27"}}}
+    reply = call("post", "https://api.buffer.com",
+                 headers={"Authorization": f"Bearer {os.environ['BUFFER_API_KEY']}"},
+                 json={"query": query, "variables": {"input": post}}).json()
+    result = (reply.get("data") or {}).get("createPost") or {}
+    if "post" not in result:
+        raise RuntimeError(f"Buffer refused the post: {reply}")
+    return result["post"]["id"]
+
+
+PLATFORMS = {"buffer": buffer, "threads": threads, "instagram": instagram, "facebook": facebook, "youtube": youtube}
+
+
+def publish(topic, video, title, caption):
+    """Post to each platform once. done.json stops a rerun from posting twice."""
+    wanted = [p.strip().lower() for p in (os.getenv("PLATFORMS") or "instagram").split(",") if p.strip()]
+    unknown = set(wanted) - set(PLATFORMS)
+    if unknown or not wanted:
+        sys.exit(f"Check the PLATFORMS variable: {wanted}")
+    record = topic / "done.json"
+    done = json.loads(record.read_text()) if record.exists() else {}
+    url, failed = None, []
+    for name in wanted:
+        if name in done:
+            print(f"{name}: already posted, skipping")
+            continue
+        try:
+            if name != "youtube" and url is None:
+                url = host(video)
+            done[name] = PLATFORMS[name](video, url, title, caption)
+            record.write_text(json.dumps(done))
+            print(f"{name}: posted {done[name]}")
+        except Exception as error:
+            failed.append(name)
+            print(f"{name}: FAILED - {error}")
+    if failed:
+        sys.exit(f"Failed: {', '.join(failed)}. Fix and run again; the others will not repeat.")
+    shutil.move(str(topic), f"posted/{topic.name}")
 
 
 if __name__ == "__main__":
@@ -157,10 +264,12 @@ if __name__ == "__main__":
     if topic is None:
         sys.exit("Queue is empty: add a topic folder to queue/")
     video, caption = build(topic)
+    meta = json.loads((topic / "topic.json").read_text(encoding="utf-8"))
+    title = (meta.get("title") or meta["caption"].split("\n")[0].split(". ")[0])
+    title = title.replace("<", "").replace(">", "")[:100]
     if os.getenv("PUBLISH") == "true":
         if topic.parent.name != "queue":
             sys.exit("Only topics inside queue/ can be published")
-        publish(video, caption)
-        shutil.move(str(topic), f"posted/{topic.name}")
+        publish(topic, video, title, caption)
     else:
-        print("Preview only:", video)
+        print("Preview only:", video, "| title:", title)

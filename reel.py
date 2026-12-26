@@ -131,6 +131,8 @@ def host(video):
 
 
 def publish(video, caption):
+    keep = iter(range(5))
+    caption = re.sub(r"#\w+", lambda m: m[0] if next(keep, None) is not None else "", caption)
     token, user = os.environ["IG_TOKEN"], os.environ["IG_USER_ID"]
     api = f"https://graph.facebook.com/{os.getenv('GRAPH_VERSION') or 'v24.0'}"
     auth = {"Authorization": f"OAuth {token}"}
